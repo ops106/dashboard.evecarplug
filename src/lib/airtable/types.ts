@@ -94,10 +94,17 @@ export interface DemandeFields {
   "Commercial partenaire"?: string[];
 }
 
-// Table "Commerciaux" : commerciaux internes EVE CAR PLUG. Seul le champ
-// primaire (formule Prénom + Nom) nous interesse ici.
+// Table "Commerciaux" : commerciaux internes EVE CAR PLUG. Un contact sans
+// "Lien RDV" n'est pas un vrai commercial (ex. compte technique/admin) — voir
+// getCommercialOptions, qui filtre dessus pour le formulaire de creation de
+// partenaire.
 export interface CommerciauxFields {
   Commercial?: string;
+  Prénom?: string;
+  Nom?: string;
+  Email?: string;
+  Téléphone?: string;
+  "Lien RDV"?: string;
 }
 
 // Table "Produit" : vehicules concernes par une demande (Groupe Faurie
@@ -106,10 +113,29 @@ export interface ProduitFields {
   Produit?: string;
 }
 
+// Forme d'une piece jointe Airtable (champ "attachment") telle que renvoyee
+// par l'API — on ne lit jamais que "url" (pour la re-televerser vers le CMS)
+// et jamais "thumbnails".
+export interface AirtableAttachment {
+  id: string;
+  url: string;
+  filename: string;
+  size: number;
+  type: string;
+}
+
 export interface PartenaireFields {
   "Nom de l'entreprise"?: string;
   "Email principal"?: string;
   Type?: string;
+  // Lien vers la table Pipeline (voir mapPartenaireRecord/getAllClients) —
+  // deux partenaires du meme Type peuvent etre sur des pipelines differents
+  // (ex. B2B AT HOME - LOCATION vs FACTURATION ENTREPRISE).
+  Pipeline?: string[];
+  // Lien vers la table Commerciaux (voir CommerciauxFields) — commercial
+  // responsable de l'onboarding, choisi a la creation (voir
+  // createPartenaireAction/NewPartnerButton). Facultatif.
+  "Commercial attribué"?: string[];
   // Champs formule (apporteurs d'affaires) : calcules par Airtable a partir
   // du nombre de demandes installees/en cours et de "Commission / borne" —
   // jamais recalcules cote app, juste lus tels quels.
@@ -133,6 +159,54 @@ export interface PartenaireFields {
   // par l'entreprise" (tableau de bord) et "Demandes validees" (Historique/
   // Facturation).
   "Validation externe requise"?: "Oui" | "Non";
+  // Champs rollup Airtable, utilises tels quels sur /clients plutot que de
+  // recalculer a partir des locations (voir mapPartenaireRecord) :
+  // - "Demandes installées" : nombre a l'etape "Installation terminee".
+  // - "Total des demandes" : toutes demandes confondues (tous statuts).
+  "Demandes installées"?: number;
+  "Total des demandes"?: number;
+  // Texte libre, une entité par ligne (marques/filiales du partenaire —
+  // ex. Audika a plusieurs entités) — purement informatif pour l'instant,
+  // voir createPartenaireAction. Aucune autre partie de l'app n'en depend
+  // encore (la popup de validation externe derive toujours ses options de
+  // l'historique des demandes, voir entitiesByClient).
+  "Entités"?: string;
+  // Cases a cocher (Apporteur d'affaires uniquement) : active le choix
+  // "commercial"/"produit" sur le formulaire Fillout du partenaire — voir
+  // "Commercial partenaire"/"Produit" sur Demande. Coche aujourd'hui
+  // uniquement pour Groupe Rossi.
+  "Ajout commercial"?: boolean;
+  "Ajout produit"?: boolean;
+  // Logo + traçabilité de la page CMS (cms.evecarplug.com) créée par le
+  // scénario Make "CMS - Créer page partenaire (VG)" à la création du
+  // partenaire — voir createPartenaireAction.
+  Logo?: AirtableAttachment[];
+  "CMS Slug"?: string;
+  "CMS Page ID"?: string;
+  // Contenu facultatif de la page CMS (si vide, le site reprend ses textes
+  // par défaut) — un seul bloc de champs par section de la page, voir
+  // createPartenaireAction qui les assemble pour le webhook Make. Les listes
+  // (Étapes/FAQ) sont au format "une ligne par élément, Label | Texte".
+  "CMS SEO Titre"?: string;
+  "CMS SEO Description"?: string;
+  "CMS Hero Titre"?: string;
+  "CMS Hero Texte"?: string;
+  "CMS Hero CTA"?: string;
+  "CMS Hero CTA Mobile"?: string;
+  "CMS Hero Image Alt"?: string;
+  "CMS Support Titre"?: string;
+  "CMS Support Texte"?: string;
+  "CMS Support Image Alt"?: string;
+  "CMS Étapes Titre"?: string;
+  "CMS Étapes CTA"?: string;
+  "CMS Étapes Liste"?: string;
+  "CMS FAQ Titre"?: string;
+  "CMS FAQ Liste"?: string;
+  "CMS Contact Titre"?: string;
+  "CMS Contact Texte"?: string;
+  "CMS CTA Final Titre"?: string;
+  "CMS CTA Final Bouton"?: string;
+  "CMS CTA Final Bouton Mobile"?: string;
 }
 
 // Table "Pipeline" (11 lignes : ENTRANT, B2B AT HOME - LOCATION, etc.) — le
@@ -194,14 +268,16 @@ export interface UsageLogFields {
     | "Valider devis"
     | "Refuser devis"
     | "Ajouter date connexion Farod"
-    | "Connexion";
+    | "Connexion"
+    | "Créer partenaire";
   "Fonctionnalité"?:
     | "Déménagement"
     | "Résiliation"
     | "Validation externe"
     | "Devis"
     | "Connexion Farod"
-    | "Connexion";
+    | "Connexion"
+    | "Partenaire";
   Utilisateur?: string;
   "Rôle"?: "Interne" | "Partenaire location" | "Apporteur d'affaires" | "Société contrat cadre";
   "Détail"?: string;

@@ -118,3 +118,19 @@ export function PlusIcon() {
     </IconBase>
   );
 }
+
+export function ChevronDownIcon() {
+  return (
+    <IconBase>
+      <path d="M6 9l6 6 6-6" />
+    </IconBase>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <IconBase>
+      <path d="M5 12.5 9.5 17 19 7" />
+    </IconBase>
+  );
+}

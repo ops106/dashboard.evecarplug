@@ -15,11 +15,10 @@ export function ClientsTable({
 
   return (
     <div className="card overflow-x-auto p-0">
-      <table className="table min-w-[560px]">
+      <table className="table min-w-[480px]">
         <thead>
           <tr>
             <th>Client</th>
-            <th>Type</th>
             <th>Email</th>
             <th>Locations actives</th>
           </tr>
@@ -32,7 +31,6 @@ export function ClientsTable({
                   {client.name}
                 </Link>
               </td>
-              <td>{client.type ?? "—"}</td>
               <td>{client.email ?? "—"}</td>
               <td>{activeCounts.get(client.id) ?? 0}</td>
             </tr>

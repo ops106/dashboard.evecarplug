@@ -123,9 +123,42 @@ async function buildContactNameMap(ids: string[]): Promise<Map<string, string>> 
 
 // 11 lignes fixes (ENTRANT, B2B AT HOME - LOCATION...) : cache plus long,
 // n'evolue quasiment jamais.
-async function buildPipelineNameMap(): Promise<Map<string, string>> {
+export async function buildPipelineNameMap(): Promise<Map<string, string>> {
   const records = await listAllRecords<PipelineFields>(TABLE_IDS.pipeline, { revalidate: 300 });
   return new Map(records.map((r) => [r.id, r.fields.Pipeline ?? "Pipeline inconnu"]));
+}
+
+export interface PipelineOption {
+  id: string;
+  name: string;
+}
+
+// Pour le select "Pipeline" du formulaire de création de partenaire (voir
+// NewPartnerButton/createPartenaireAction) — mêmes 11 lignes que
+// buildPipelineNameMap, triées pour l'affichage.
+export async function getAllPipelines(): Promise<PipelineOption[]> {
+  const names = await buildPipelineNameMap();
+  return Array.from(names, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export interface CommercialOption {
+  id: string;
+  name: string;
+}
+
+// Liste des commerciaux selectionnables comme "responsable onboarding" a la
+// creation d'un partenaire (voir NewPartnerButton) — un contact de la table
+// Commerciaux sans "Lien RDV" n'est pas un vrai commercial (compte
+// technique/admin) et est exclu.
+export async function getCommercialOptions(): Promise<CommercialOption[]> {
+  const records = await listAllRecords<CommerciauxFields>(TABLE_IDS.commerciaux, { revalidate: 60 });
+  return records
+    .filter((r) => r.fields["Lien RDV"]?.trim())
+    .map((r) => ({
+      id: r.id,
+      name: [r.fields.Prénom, r.fields.Nom].filter(Boolean).join(" ") || r.fields.Commercial || r.id,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export interface OpportunityRecord {
@@ -414,16 +447,22 @@ export async function updateLocation(
 }
 
 export async function getAllClients(): Promise<Client[]> {
-  const records = await listAllRecords<PartenaireFields>(TABLE_IDS.partenaire, {
-    revalidate: 30,
-  });
-  return records.map(mapPartenaireRecord).sort((a, b) => a.name.localeCompare(b.name));
+  const [records, pipelineNames] = await Promise.all([
+    listAllRecords<PartenaireFields>(TABLE_IDS.partenaire, { revalidate: 30 }),
+    buildPipelineNameMap(),
+  ]);
+  return records
+    .map((r) => mapPartenaireRecord(r, pipelineNames))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getClientById(id: string): Promise<Client | null> {
   try {
-    const record = await getRecord<PartenaireFields>(TABLE_IDS.partenaire, id);
-    return mapPartenaireRecord(record);
+    const [record, pipelineNames] = await Promise.all([
+      getRecord<PartenaireFields>(TABLE_IDS.partenaire, id),
+      buildPipelineNameMap(),
+    ]);
+    return mapPartenaireRecord(record, pipelineNames);
   } catch {
     return null;
   }

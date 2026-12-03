@@ -1,44 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
-/* Palette inspirée de evecarplug.com : teal de marque, fond clair,
-   boutons noirs à bordure teal en pilule, cartes blanches à bordure teal. */
+/* Palette alignee sur la refonte evecarplug.com (site vitrine en cours de
+   refonte, https://evecarplug-preprod.cambournac-fabien.workers.dev/) :
+   valeurs extraites telles quelles de son CSS compile (--color-teal,
+   --color-forest, --color-mint, --color-paper, police Figtree) — pas de
+   couleurs inventees ici, juste reportees dans nos tokens existants pour que
+   le reste de l'app (deja 100% base sur ces variables) suive automatiquement. */
 :root {
-  --color-bg: #f0f3f2;
+  --color-bg: #f2f2f2;
   --color-surface: #ffffff;
-  --color-text: #1a1a1a;
+  --color-text: #1d2b2c;
   --color-dark: #232323;
-  --color-accent: #008381;
-  --color-accent-dark: #016b69;
-  --color-accent-light: #e3f2f1;
+  --color-accent: #367e80;
+  --color-accent-dark: #1a3c3d;
+  --color-accent-light: #e2f9ec;
   --color-divider: rgba(0, 0, 0, 0.12);
 
   --color-success: #0f9d58;
   --color-success-bg: #e6f6ec;
   --color-warning: #b8720a;
   --color-warning-bg: #fdf1de;
-  --color-danger: #c23b3b;
+  --color-danger: #e7000b;
   --color-danger-bg: #fbeaea;
   --color-neutral-bg: #eef0ef;
   --color-neutral-text: #4a4f4e;
 
-  --font-heading: "Red Hat Display", system-ui, sans-serif;
-  --font-body: "Red Hat Display", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  /* Stacks copiees telles quelles du site (--font-display/--font-sans/
+     --font-mono) : pour les titres, ils preferent la police systeme (SF Pro
+     Display) a Figtree (qui ne sert que de repli), et le mono n'est jamais
+     une police chargee — juste la pile monospace native. */
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Figtree", sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-  --radius-card: 16px;
-  --radius-pill: 20px;
-  --radius-btn: 12px;
-  --radius-sm: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --radius-btn: 6px;
+  --radius-sm: 6px;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
 
   /* Reservees a l'ecran de connexion (panneau sombre) — voir "— login —"
      plus bas. Pas utilisees ailleurs dans l'app, qui reste claire partout. */
-  --color-ink: #0b1210;
+  --color-ink: #1d2b2c;
   --color-ink-line: rgba(255, 255, 255, 0.09);
-  --color-teal-bright: #4fe3b8;
+  --color-teal-bright: #63ec9a;
 }
 
 @theme inline {
@@ -55,9 +63,9 @@ body {
 }
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--color-dark);
   margin: 0;
 }
@@ -104,61 +112,23 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
 }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Balayage lumineux au survol — clin d'oeil au "courant qui passe" du login,
-   utilise avec parcimonie (bouton principal uniquement). */
-.btn-primary::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -60%;
-  width: 40%;
-  height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.16), transparent);
-  transform: skewX(-20deg);
-  transition: left 0.5s ease;
-  pointer-events: none;
-}
-.btn-primary:hover::after { left: 130%; }
-@media (prefers-reduced-motion: reduce) {
-  .btn-primary::after { display: none; }
-}
-
-@property --btn-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes btn-ring-spin {
-  to { --btn-angle: 360deg; }
-}
-
+/* Bouton principal : fond plat (forest), coins a peine arrondis — aligne sur
+   le bouton "plug" du nouveau site (evecarplug-preprod), qui est un remplissage
+   uni sans halo ni anneau anime, contrairement a l'ancienne version de ce
+   bouton (degrade + anneau conique tournant au survol, abandonnee ici). */
 .btn-primary {
-  --btn-angle: 0deg;
-  border-width: 2px;
-  border-radius: var(--radius-pill);
-  background:
-    linear-gradient(135deg, var(--color-accent-dark), #0a1f1c 55%, #000) padding-box,
-    conic-gradient(from var(--btn-angle), var(--color-accent-dark), var(--color-teal-bright), var(--color-accent), var(--color-accent-dark)) border-box;
+  background: var(--color-accent-dark);
   color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 6px 14px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 .btn-primary:hover {
-  animation: btn-ring-spin 2.4s linear infinite;
+  background: color-mix(in srgb, var(--color-accent-dark) 85%, var(--color-teal-bright));
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 10px 22px rgba(0, 0, 0, 0.22),
-    0 0 0 4px var(--color-accent-light);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22), 0 8px 16px rgba(0, 0, 0, 0.16);
 }
 .btn-primary:active {
   transform: translateY(0);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.2);
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-primary:hover { animation: none; }
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 /* Remplissages "tonaux" (fond teinte + texte colore, pas de contour) plutot
@@ -178,6 +148,11 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
   box-shadow: var(--shadow-md);
 }
 .btn-secondary:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+
+/* Bouton "Se déconnecter" — garde le mint vif du site (contrairement aux
+   autres .btn-secondary, restés au vert pâle historique). */
+.btn-logout { background: #63ec9a; }
+.btn-logout:hover { background: color-mix(in srgb, var(--color-accent) 20%, #63ec9a); }
 
 .btn-ghost { background: transparent; border-color: transparent; color: var(--color-accent); padding-inline: 10px; }
 .btn-ghost:hover { background: var(--color-accent-light); }
@@ -211,7 +186,7 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
 /* Variantes de taille — appliquées en plus d'un .btn-*, doivent rester après
    les règles ci-dessus pour gagner sur le padding par défaut. */
 .btn-wide { width: 210px; padding: 6px 8px; text-align: center; }
-.btn-sm { padding: 6px 14px; }
+.btn-sm { padding: 6px 14px; font-weight: 500; }
 .btn-icon { padding: 8px; border-radius: 999px; aspect-ratio: 1; }
 
 /* — forms — */
@@ -227,9 +202,125 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
 }
 .input:hover { border-color: var(--color-accent); }
 .input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+.field-hint { margin: 5px 0 0; font-size: 12px; color: rgba(26, 26, 26, 0.5); }
+.field-optional { font-weight: 400; text-transform: none; color: rgba(26, 26, 26, 0.4); }
+textarea.input { resize: vertical; min-height: unset; }
+
+/* Checkbox custom (la case native rendait mal : pas d'espace avec le label,
+   taille/style incoherents entre navigateurs) — meme recette que les cartes
+   Type (input cache + visuel sur le sibling). */
+.checkbox-row {
+  display: flex; align-items: center; gap: 10px; padding: 7px 0;
+  font-size: 13px; font-weight: 500; color: var(--color-text); cursor: pointer;
+}
+.checkbox-row input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.checkbox-box {
+  flex-shrink: 0; width: 20px; height: 20px; border-radius: 6px;
+  border: 1.5px solid var(--color-divider); background: var(--color-surface);
+  display: flex; align-items: center; justify-content: center; color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.checkbox-box svg { width: 13px; height: 13px; }
+.checkbox-row:hover .checkbox-box { border-color: var(--color-accent); }
+.checkbox-row input:checked + .checkbox-box {
+  background: var(--color-teal-bright); border-color: var(--color-teal-bright); color: var(--color-accent-dark);
+}
+.checkbox-row input:focus-visible + .checkbox-box { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* Encart "options avancées" (création partenaire) : regroupe les cases à
+   cocher secondaires (suivi commercial/produit, entités) pour les détacher
+   visuellement des champs principaux du formulaire. */
+.field-group {
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--color-bg); border: 1px solid var(--color-divider);
+}
+.field-group + .field-group { margin-top: 10px; }
+.field-group .checkbox-row { padding: 5px 0; }
+
+/* Ligne de contact dynamique (création partenaire) : 3 champs + bouton
+   retirer, répétée autant de fois que de contacts ajoutés. */
+.contact-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; margin-bottom: 8px; }
+.contact-row .btn-icon { min-height: 40px; }
+
+/* Ligne à 2 champs + bouton retirer (étapes, FAQ) — même recette que
+   .contact-row, juste une colonne de moins. */
+.pair-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 8px; }
+.pair-row .btn-icon { min-height: 40px; }
+
+/* Listbox personnalisé (remplace un <select> natif) : son menu déroulant
+   natif ne peut pas être restylé (fond gris imposé par l'OS/le navigateur,
+   voir capture ayant motive ce changement) — ce composant dessine donc
+   lui-même son panneau d'options, entièrement dans la charte. */
+.listbox-wrap { position: relative; }
+.listbox-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; font: inherit; color: var(--color-text); cursor: pointer;
+}
+.listbox-placeholder { color: rgba(26, 26, 26, 0.45); }
+.listbox-chevron { flex-shrink: 0; color: rgba(26, 26, 26, 0.45); transition: transform 0.15s ease; }
+.listbox-trigger[aria-expanded="true"] .listbox-chevron { transform: rotate(180deg); }
+.listbox-panel {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0;
+  max-height: 280px; overflow-y: auto; padding: 6px;
+  background: var(--color-surface); border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+}
+.listbox-option {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--color-text);
+}
+.listbox-option.is-active { background: var(--color-accent-light); }
+.listbox-option-badge {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-light); color: var(--color-accent-dark);
+  font-size: 11px; font-weight: 700;
+}
+.listbox-option.is-active .listbox-option-badge { background: var(--color-surface); }
+.listbox-option-label { flex: 1; }
+.listbox-option-check { flex-shrink: 0; color: var(--color-accent-dark); }
+.listbox-hint {
+  margin-top: 4px; padding: 6px 4px 2px; border-top: 1px solid var(--color-divider);
+  font-size: 11px; color: rgba(26, 26, 26, 0.4); text-align: center;
+}
+
+/* Choix de Type (création partenaire) : deux cartes plutôt qu'un select —
+   c'est la décision la plus structurante du formulaire (elle fixe quelle
+   colonne/persona ce partenaire aura sur /clients), elle mérite d'être vue
+   plutôt que cachée dans un menu. */
+.type-choice-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.type-choice { cursor: pointer; }
+.type-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.type-choice-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  height: 100%; padding: 16px 10px; text-align: center;
+  border: 1.5px solid var(--color-divider); border-radius: var(--radius-sm);
+  color: rgba(26, 26, 26, 0.55); font-size: 13px; font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.type-choice:hover .type-choice-card { border-color: var(--color-accent); }
+.type-choice input:checked + .type-choice-card {
+  border-color: var(--color-accent); background: var(--color-accent-light); color: var(--color-accent-dark);
+}
+.type-choice input:focus-visible + .type-choice-card { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* En-tête de dialog avec pastille icône — réservé aux dialogs qui créent une
+   nouvelle entité (pas les popups d'action rapide accepter/refuser). */
+.dialog-header { display: flex; align-items: flex-start; gap: 12px; }
+.dialog-header-icon {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: var(--radius-sm);
+  background: var(--color-accent-light); color: var(--color-accent-dark);
+  display: flex; align-items: center; justify-content: center;
+}
+.dialog-header h3 { margin-bottom: 2px; }
+.dialog-header p { margin: 0; font-size: 13px; color: rgba(26, 26, 26, 0.6); }
 
 /* — cards content — */
-.card-kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
+/* Sentence case, gris neutre, sans police mono — ni le site vitrine ni le
+   dashboard partenaires de reference n'utilisent de style "technique" ici
+   (ex. "Commissions ce mois-ci") ; l'ancienne version (mono + majuscules +
+   teal) etait une invention sans base dans les deux references. */
+.card-kicker { font-size: 13px; font-weight: 500; color: rgba(26, 26, 26, 0.55); }
 .card-meta { font-size: 12px; color: rgba(26, 26, 26, 0.55); }
 
 /* — tags / status pills — */
@@ -256,6 +347,9 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
 .tab-active { color: var(--color-accent); border-bottom-color: var(--color-accent); }
 
 /* — navigation (sidebar) — */
+/* Claire : le lien actif en pastille mint pleine reste lisible sur fond
+   blanc comme sur fond sombre, donc ce traitement survit au retour a une
+   sidebar claire — seules les couleurs de fond/texte changent. */
 .nav-sidebar {
   width: 240px;
   flex-shrink: 0;
@@ -267,6 +361,31 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
   overflow-y: auto;
   z-index: 50;
 }
+.nav-viewas-box {
+  border: 1.5px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  padding: 2px;
+}
+.nav-viewas-select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.nav-viewas-select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.nav-user-footer {
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--color-divider);
+}
+.nav-user-email { font-size: 13px; font-weight: 600; color: var(--color-dark); }
+.nav-user-role { font-size: 12px; color: rgba(26, 26, 26, 0.45); }
 .nav-mobile-toggle,
 .nav-mobile-close,
 .nav-backdrop-visible {
@@ -321,12 +440,15 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
   /* Laisse la place au bouton hamburger fixe (haut-gauche) */
   .app-main { padding-top: 72px !important; }
 }
+/* Majuscules + espacement gardes (vus sur "VOIR COMME PARTENAIRE" dans la
+   reference), mais sans police mono — aucune des deux references n'utilise
+   de mono pour ce genre de label. */
 .nav-section-label {
   padding: 0 12px;
   margin: 4px 0;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(26, 26, 26, 0.4);
 }
@@ -338,7 +460,7 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
   color: var(--color-dark);
   text-decoration: none;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .nav-sidebar-link:hover { background: var(--color-accent-light); color: var(--color-accent); }
@@ -346,7 +468,7 @@ a { color: var(--color-accent); text-underline-offset: 3px; }
   background: var(--color-accent-light);
   border-left-color: var(--color-accent);
   color: var(--color-accent);
-  font-weight: 700;
+  font-weight: 400;
 }
 .nav-sidebar-hint {
   display: block;
@@ -549,6 +671,7 @@ dialog.dialog {
   box-shadow: var(--shadow-md);
   max-width: 420px;
   width: 90vw;
+  max-height: 85vh;
   color: var(--color-text);
   overflow: hidden;
 }
@@ -561,9 +684,30 @@ dialog.dialog::before {
 dialog.dialog::backdrop {
   background: rgba(26, 26, 26, 0.45);
 }
-.dialog-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.dialog-body {
+  padding: 24px; display: flex; flex-direction: column; gap: 16px;
+  max-height: calc(85vh - 4px); overflow-y: auto;
+}
+.field-group-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: rgba(26, 26, 26, 0.55); }
+.field-group .field + .field { margin-top: 10px; }
 .dialog-footer { display: flex; gap: 8px; justify-content: flex-end; }
 .field-error { color: var(--color-danger); font-size: 13px; }
+
+/* — dialog (variante moyenne, pour un formulaire de création) — */
+dialog.dialog-md {
+  max-width: 560px;
+}
+
+/* En-tête d'étape (formulaire en plusieurs parties, ex. création partenaire) */
+.dialog-steps {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; color: rgba(26, 26, 26, 0.5);
+  margin: -4px 0 4px;
+}
+.dialog-steps-dot {
+  width: 6px; height: 6px; border-radius: 999px; background: var(--color-divider);
+}
+.dialog-steps-dot.is-active { background: var(--color-accent); width: 16px; }
 
 /* — dialog (large variant, pour l'aperçu de devis) — */
 dialog.dialog-lg {
@@ -704,3 +848,4 @@ dialog.dialog-lg {
     transform: scale(1.15);
   }
 }
+

@@ -51,8 +51,19 @@ const NAV_GROUPS: { label?: string; links: NavLink[] }[] = [
   },
 ];
 
+// Libellé lisible du rôle courant — affiché en pied de sidebar (voir
+// nav-user-role), dans l'esprit du "Admin EVE" du nouveau design.
+const ROLE_LABELS: Record<Role, string> = {
+  interne: "Admin EVE",
+  partenaire_location: "Partenaire location",
+  apporteur_affaire: "Apporteur d'affaires",
+  partenaire_facturation: "Société contrat cadre",
+};
+
 export function Nav({
   role,
+  userName,
+  userEmail,
   isPartner = false,
   isApporteur = false,
   isFacturationEntreprise = false,
@@ -60,6 +71,8 @@ export function Nav({
   partnerContacts = [],
 }: {
   role?: Role;
+  userName?: string;
+  userEmail?: string;
   // Vrai a la fois pour une vraie session partenaire/apporteur/facturation
   // entreprise et pour un interne en train de "voir comme" l'un des trois —
   // controle ce qui est masque dans la sidebar (role seul ne suffit pas : il
@@ -68,7 +81,7 @@ export function Nav({
   isApporteur?: boolean;
   isFacturationEntreprise?: boolean;
   viewAsEmail?: string;
-  partnerContacts?: { value: string; label: string }[];
+  partnerContacts?: { id: string; value: string; label: string }[];
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -113,7 +126,7 @@ export function Nav({
         </button>
         <div style={{ padding: "24px 20px" }}>
           <Link href="/" prefetch={false}>
-            <Image src="/evecarplug-logo.svg" alt="EVE CAR PLUG" width={110} height={49} priority />
+            <Image src="/evecarplug-logo.svg" alt="EVE CAR PLUG" width={110} height={31} priority />
           </Link>
         </div>
 
@@ -122,34 +135,35 @@ export function Nav({
             <label htmlFor="viewAs" className="nav-section-label" style={{ display: "block", marginBottom: 6 }}>
               Voir comme partenaire
             </label>
-            <select
-              key={viewAsEmail ?? "none"}
-              id="viewAs"
-              name="viewAs"
-              defaultValue={viewAsEmail ?? ""}
-              disabled={viewAsPending}
-              onChange={(e) => {
-                const email = e.target.value;
-                setViewAsPending(true);
-                // Rechargement complet plutot qu'une navigation client : le
-                // changement de persona doit se refleter partout (tableau de
-                // bord, sidebar...), pas seulement sur la page courante — le
-                // cache de routage cote client peut sinon garder une page
-                // deja visitee affichee avec les anciennes donnees.
-                const formData = new FormData();
-                formData.set("viewAs", email);
-                void setViewAsPartnerAction(formData).then(() => window.location.reload());
-              }}
-              className="input"
-              style={{ minHeight: 34, fontSize: 13, width: "100%" }}
-            >
-              <option value="">— Vue interne —</option>
-              {partnerContacts.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <div className="nav-viewas-box">
+              <select
+                key={viewAsEmail ?? "none"}
+                id="viewAs"
+                name="viewAs"
+                defaultValue={viewAsEmail ?? ""}
+                disabled={viewAsPending}
+                onChange={(e) => {
+                  const email = e.target.value;
+                  setViewAsPending(true);
+                  // Rechargement complet plutot qu'une navigation client : le
+                  // changement de persona doit se refleter partout (tableau de
+                  // bord, sidebar...), pas seulement sur la page courante — le
+                  // cache de routage cote client peut sinon garder une page
+                  // deja visitee affichee avec les anciennes donnees.
+                  const formData = new FormData();
+                  formData.set("viewAs", email);
+                  void setViewAsPartnerAction(formData).then(() => window.location.reload());
+                }}
+                className="nav-viewas-select"
+              >
+                <option value="">— Vue interne —</option>
+                {partnerContacts.map((c) => (
+                  <option key={c.id} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         )}
 
@@ -176,11 +190,19 @@ export function Nav({
             </div>
           ))}
         </nav>
-        <form action={logoutAction} style={{ padding: 20 }}>
-          <button type="submit" className="btn btn-secondary" style={{ width: "100%" }}>
-            Se déconnecter
-          </button>
-        </form>
+        <div className="nav-user-footer">
+          {userEmail && (
+            <div style={{ marginBottom: 12 }}>
+              <div className="nav-user-email">{userName || userEmail}</div>
+              <div className="nav-user-role">{role ? ROLE_LABELS[role] : null}</div>
+            </div>
+          )}
+          <form action={logoutAction}>
+            <button type="submit" className="btn btn-secondary btn-logout" style={{ width: "100%" }}>
+              Se déconnecter
+            </button>
+          </form>
+        </div>
       </aside>
     </>
   );

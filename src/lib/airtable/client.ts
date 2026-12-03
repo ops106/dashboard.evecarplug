@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { BASE_ID } from "./fields";
-import type { AirtableListResponse, AirtableRecord } from "./types";
+import type { AirtableAttachment, AirtableListResponse, AirtableRecord } from "./types";
 
 const AIRTABLE_API_BASE = "https://api.airtable.com/v0";
 
@@ -153,4 +153,28 @@ export async function updateRecord<TFields>(
     // (utilise pour "Entité partenaire" quand l'utilisateur en ajoute une).
     body: JSON.stringify({ fields, typecast: options?.typecast ?? false }),
   });
+}
+
+const AIRTABLE_CONTENT_API_BASE = "https://content.airtable.com/v0";
+
+// Televerse un fichier dans un champ "attachment" d'un record deja existant
+// (endpoint dedie, distinct de l'API record classique — voir doc Airtable
+// "Upload attachment"). Renvoie le tableau de pieces jointes du champ apres
+// upload ; l'URL qu'il contient est temporaire (quelques heures), a utiliser
+// tout de suite (ex. pour le televerser a son tour vers un CMS externe).
+// Reponse brute de cet endpoint : les champs y sont cles par field ID (pas
+// par nom comme le reste de l'API), d'ou le typage manuel plutot que
+// AirtableRecord<TFields>.
+export async function uploadAttachment(
+  recordId: string,
+  fieldId: string,
+  file: { base64: string; contentType: string; filename: string },
+): Promise<AirtableAttachment[]> {
+  const url = `${AIRTABLE_CONTENT_API_BASE}/${BASE_ID}/${recordId}/${fieldId}/uploadAttachment`;
+  const result: { fields: Record<string, AirtableAttachment[]> } = await airtableFetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contentType: file.contentType, file: file.base64, filename: file.filename }),
+  });
+  return result.fields[fieldId] ?? [];
 }

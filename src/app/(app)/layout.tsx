@@ -32,11 +32,14 @@ export default async function AppLayout({
     <div className="flex flex-1">
       <Nav
         role={session?.role}
+        userName={session?.name}
+        userEmail={session?.email}
         isPartner={isPartner}
         isApporteur={isApporteur}
         isFacturationEntreprise={isFacturationEntreprise}
         viewAsEmail={viewAsEmail}
         partnerContacts={viewAsContacts.map((c) => ({
+          id: c.id,
           value: c.email,
           label: `${c.partnerName} — ${c.name} (${c.email})`,
         }))}

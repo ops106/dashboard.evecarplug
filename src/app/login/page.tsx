@@ -20,7 +20,7 @@ export default async function LoginPage({
     <div className="login-shell">
       <div className="login-hero">
         <div>
-          <Image src="/evecarplug-logo-light.svg" alt="EVE CAR PLUG" width={128} height={57} priority />
+          <Image src="/evecarplug-logo-light.svg" alt="EVE CAR PLUG" width={128} height={36} priority />
           <p className="login-hero-eyebrow" style={{ marginTop: 28 }}>
             Suivi des bornes de recharge
           </p>

@@ -96,6 +96,14 @@ export interface Client {
   name: string;
   email?: string;
   type?: string;
+  // Nom du Pipeline lie (ex. "B2B AT HOME - LOCATION") — pertinent surtout
+  // pour les societes a contrat cadre, qui peuvent etre sur des pipelines
+  // differents malgre le meme Type.
+  pipelineName?: string;
+  // Champs rollup Airtable lus tels quels (voir PartenaireFields) — affiches
+  // sur /clients.
+  installedCount?: number;
+  totalRequestsCount?: number;
 }
 
 function firstLinkedId(ids?: string[]): string | undefined {
@@ -355,13 +363,29 @@ export function groupLocationsByStage(locations: Location[]): StatusGroup[] {
   return groupByStatusOrder(locations, ETAPE_VENTE_ORDER, (l) => l.stage);
 }
 
-export function mapPartenaireRecord(record: AirtableRecord<PartenaireFields>): Client {
+// Tous les pipelines "B2B AT HOME" partagent ce préfixe (LOCATION,
+// FACTURATION ENTREPRISE, FACTURATION COLLAB...) — sans intérêt à l'affichage
+// cote Clients, on ne garde que la partie qui distingue réellement les
+// pipelines entre eux.
+function cleanPipelineName(name: string): string {
+  return name.replace(/^B2B AT HOME\s*-?\s*/i, "").trim() || name;
+}
+
+export function mapPartenaireRecord(
+  record: AirtableRecord<PartenaireFields>,
+  pipelineNames?: Map<string, string>,
+): Client {
   const f = record.fields;
+  const pipelineId = f.Pipeline?.[0];
+  const rawPipelineName = pipelineId ? pipelineNames?.get(pipelineId) : undefined;
   return {
     id: record.id,
     name: f[PARTENAIRE_FIELDS.nomEntreprise as keyof PartenaireFields] as string ?? "Partenaire sans nom",
     email: f["Email principal"],
     type: f.Type,
+    pipelineName: rawPipelineName ? cleanPipelineName(rawPipelineName) : undefined,
+    installedCount: f["Demandes installées"],
+    totalRequestsCount: f["Total des demandes"],
   };
 }
 

@@ -41,7 +41,7 @@ export function StatCard({
           fontWeight: 900,
           fontSize: 40,
           lineHeight: 1.15,
-          color: "var(--color-dark)",
+          color: "var(--color-accent-dark)",
         }}
         className="my-1"
       >
