@@ -49,9 +49,13 @@ export default async function FacturationPage({
 
   // "Validation externe requise" = "Non" sur son Partenaire : cette société
   // saisit ses demandes directement sur la plateforme (pas de formulaire en
-  // ligne) — masque "Demandes validées" sur son Historique.
+  // ligne) — masque "Demandes validées" sur son Historique. Les sociétés à
+  // contrat cadre (persona Facturation entreprise) n'ont jamais ce concept,
+  // quel que soit le réglage du partenaire — toujours masqué pour elles
+  // (même règle que le tableau de bord, voir (app)/page.tsx).
   const externalValidationDisabled =
-    isHistoriquePersona && (await getPartnerExternalValidationRequiredMap()).get(partnerId ?? "") === "Non";
+    isFacturationEntreprise ||
+    (isHistoriquePersona && (await getPartnerExternalValidationRequiredMap()).get(partnerId ?? "") === "Non");
 
   // "Ajouts supplémentaires" (montants de devis) : réservé aux personas
   // partenaires — l'interne suit plutôt les connexions Farod ci-dessous.

@@ -129,9 +129,12 @@ export default async function DashboardPage({
   // "Validation externe requise" = "Non" sur son Partenaire : cette société
   // saisit ses demandes directement sur la plateforme (pas de formulaire en
   // ligne) — masque "Validations en attente"/"En attente de validation par
-  // l'entreprise" sur son tableau de bord.
+  // l'entreprise" sur son tableau de bord. Les sociétés à contrat cadre
+  // (persona Facturation entreprise) n'ont jamais ce concept, quel que soit
+  // le réglage du partenaire — toujours masqué pour elles.
   const externalValidationDisabled =
-    isHistoriquePersona && externalValidationMap.get(partnerId ?? "") === "Non";
+    isFacturationEntreprise ||
+    (isHistoriquePersona && externalValidationMap.get(partnerId ?? "") === "Non");
 
   const clientOptions = Array.from(
     new Map(
